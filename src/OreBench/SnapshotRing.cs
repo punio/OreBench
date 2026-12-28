@@ -8,14 +8,15 @@ namespace OreBench;
 /// 実行中に他スレッドが世代を進めすぎると "snapshot too old" で失敗し、計算は捨てられる。
 ///
 /// N スレッドが同時に走ると、1回の実行中に他の N-1 スレッドがほぼ1回ずつ開始するので、
-/// 成功率は P(Binomial(N-1, 1/Slots) &lt; Versions)。有効スループット N×成功率 は
-/// 4スロット・8世代のとき N=24 で最大になり、それ以上では下がる。
+/// 成功率は P(Binomial(N-1, 1/Slots) &lt; Versions)。
+/// 2スロット・16世代は 7900X の実測(SMT分の伸びが小さい)に合わせた値で、
+/// 24スレッドまではほぼ成功し(約95%)、32スレッドでは半分が無効になる。
 /// 成功率はスレッド数だけで決まり、CPUの速さには依存しない。
 /// </summary>
 sealed class SnapshotRing
 {
-    public const int Slots = 4;
-    public const int Versions = 8;
+    public const int Slots = 2;
+    public const int Versions = 16;
 
     // 偽共有を避けるため1スロットを128バイトに広げる
     [StructLayout(LayoutKind.Explicit, Size = 128)]

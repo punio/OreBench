@@ -15,11 +15,14 @@ static class CpuBenchmark
 {
     static double _sink;
 
+    /// <param name="total">所要時間。最初の2割はウォームアップで、集計しない。</param>
     /// <param name="emulate">
     /// 計算の代わりにスリープする。手元のコア数より多いスレッドの競合を確かめる開発用で、性能値に意味はない。
     /// </param>
-    public static CpuResult Run(int threads, TimeSpan warmup, TimeSpan duration, bool emulate = false)
+    public static CpuResult Run(int threads, TimeSpan total, bool emulate = false)
     {
+        var warmup = total * 0.2;
+        var duration = total - warmup;
         var ring = new SnapshotRing();
         var attempts = new long[threads];
         var commits = new long[threads];
@@ -71,9 +74,9 @@ static class CpuBenchmark
     }
 
     /// <summary>複数回測り、有効スループットが中央値の回を返す。</summary>
-    public static CpuResult RunMedian(int threads, int runs, TimeSpan warmup, TimeSpan duration) =>
+    public static CpuResult RunMedian(int threads, int runs, TimeSpan total) =>
         Enumerable.Range(0, runs)
-            .Select(_ => Run(threads, warmup, duration))
+            .Select(_ => Run(threads, total / runs))
             .OrderBy(r => r.EffectivePerSecond)
             .ElementAt(runs / 2);
 }
